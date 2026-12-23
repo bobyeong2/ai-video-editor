@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-game-highlight-studio"
+version = "0.1.0"
+description = "Local-first Chzzk VOD game highlight analysis studio"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=1.26,<3",
+    "av>=14,<16",
+    "faster-whisper>=1.1,<2",
+    "pydantic-settings>=2.6,<3",
+    "structlog>=24.4,<26",
+    "google-genai>=1.50,<2",
+    "filelock>=3,<5",
+    "pyside6>=6.8,<7",
+    "fastapi>=0.168.3",
+    "uvicorn>=0.58.0",
+    "pywin32>=306 ; sys_platform == 'win32'",
+    "nvidia-cublas-cu12==12.6.4.1 ; platform_machine == 'AMD64' and sys_platform == 'win32'",
+]
+
+[project.scripts]
+ai-game-highlight-studio = "app.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["web_assets/*.js", "web_assets/*.html", "web_assets/*.css"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

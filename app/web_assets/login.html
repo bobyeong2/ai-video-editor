@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>로그인 · Highlight Studio</title>
+  <link rel="stylesheet" href="/assets/studio.css">
+</head>
+<body class="auth">
+<main>
+  <header><h1>AI Game Highlight Studio</h1></header>
+  <form class="panel settings" id="login">
+    <h2>로그인</h2>
+    <label>사용자 이름 <input required name="username" autocomplete="username"></label>
+    <label>비밀번호 <input required name="password" type="password" autocomplete="current-password"></label>
+    <button class="primary">로그인</button>
+    <output role="status"></output>
+  </form>
+</main>
+<script>
+document.querySelector('form').onsubmit=async event=>{
+  event.preventDefault(); const form=event.currentTarget;
+  try{
+    const response=await fetch('/api/session/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+    const output=form.querySelector('output');
+    if(response.ok) location.replace('/');
+    else { output.textContent='로그인 실패. 사용자 이름과 비밀번호를 확인하세요.'; output.classList.add('error'); }
+  }catch{ const output=form.querySelector('output'); output.textContent='서버에 연결할 수 없습니다.'; output.classList.add('error'); }
+};
+</script>
+</body>
+</html>

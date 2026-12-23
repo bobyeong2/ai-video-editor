@@ -1,0 +1,14 @@
+# Normalize line endings to LF in the repository regardless of OS checkout settings.
+* text=auto eol=lf
+
+# Binary formats: never run line-ending conversion or text diffing on these.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.mp4 binary
+*.zip binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

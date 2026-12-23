@@ -1,0 +1,263 @@
+/* ---------- Design tokens ---------- */
+:root{
+  color-scheme:dark;
+  font:16px/1.55 system-ui,sans-serif;
+  color:var(--text);background:var(--bg);
+
+  /* surfaces, darkest (page) to lightest (raised/hover) */
+  --bg:#101513;
+  --surface:#19201c;
+  --surface-raised:#263a30;
+  --accent-soft:#223a2b;
+
+  /* text */
+  --text:#edf2ee;
+  --muted:#a6b6aa;
+
+  /* lines */
+  --line:#35443c;
+  --line-strong:#52705c;
+
+  /* accent + status */
+  --accent:#adf2bf;
+  --accent-ink:#142218;
+  --danger:#e3978f;
+  --danger-ink:#2a1210;
+
+  /* spacing scale */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+
+  /* radius scale */
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:14px;
+}
+
+/* ---------- Reset / base ---------- */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+input,select,button,a,textarea{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- Page frame ---------- */
+main{max-width:1280px;margin:auto;padding:var(--space-5) clamp(12px,3vw,40px) 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;
+  padding:0 0 var(--space-4);border-bottom:1px solid var(--line);margin-bottom:var(--space-4)}
+h1,h2{margin:0;line-height:1.25;letter-spacing:-.035em}
+h1{font-size:clamp(22px,3vw,34px)}
+h2{font-size:20px;margin-bottom:var(--space-3)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.bar h2{margin:0}
+
+/* ---------- Workspace navigation ---------- */
+.workspace-nav{display:flex;gap:var(--space-1);flex-wrap:wrap;padding:var(--space-1);margin:0 0 var(--space-4);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md)}
+.workspace-nav button{flex:1;padding:var(--space-2) var(--space-4);background:transparent;border-color:transparent}
+.workspace-nav [aria-current=page]{background:var(--accent-soft);color:var(--accent);border-color:var(--line-strong)}
+
+/* ---------- Panels ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding:clamp(14px,2vw,24px);min-width:0;align-self:start}
+.import{margin-bottom:var(--space-4)}
+.import summary,details summary{cursor:pointer;font-weight:650}
+.advanced{grid-column:1/-1;padding:var(--space-3) 0;border-block:1px solid var(--line)}
+.advanced .settings{margin-top:var(--space-3)}
+.wide{grid-column:1/-1}
+
+/* ---------- Grids: import sources + studio pages ---------- */
+.sources,#studio{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-top:var(--space-4);align-items:start}
+.sources>form,.settings{display:grid;gap:var(--space-3);align-items:end}
+.sources>form{align-content:start}
+.settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+#studio:has([data-page="analysis"]:not([hidden])){grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+@media(min-width:721px){
+  #studio:has([data-page="candidates"]:not([hidden])){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  #studio>[data-page="candidates"]{grid-column:auto;min-width:0}
+}
+
+/* ---------- Forms ---------- */
+label{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);color:var(--muted);font-size:.9rem}
+.settings label:not(:has(input[type=checkbox])),.sources label,
+.filters label,#render label,.review-form label:not(:has(input[type=checkbox])){display:grid;gap:4px;min-width:0}
+.settings :is(input:not([type=checkbox]),select),
+.review-form :is(input:not([type=checkbox]),select,textarea),#render input{width:100%}
+
+input,select,button,textarea{max-width:100%;min-width:0;background:var(--bg);color:inherit;
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:7px 10px}
+button:not(.tile-delete),select,input:not([type=checkbox]),textarea{min-height:38px}
+textarea{resize:vertical}
+input[type=checkbox]{accent-color:var(--accent)}
+
+button{cursor:pointer;background:var(--surface-raised);border-color:var(--line-strong)}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover,select:not(:disabled):hover,a:hover{border-color:var(--accent)}
+button.primary{font-weight:650;color:var(--accent-ink);background:var(--accent);border-color:transparent}
+
+a{color:var(--accent);margin-right:14px;text-underline-offset:2px}
+output:not(:empty){display:block;margin:10px 0;color:var(--accent)}
+output.error{color:var(--danger)}
+
+/* ---------- Shared control rows ---------- */
+.header-tools,.actions,.filters,.pagination,#compilations{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2)}
+.header-tools{margin-left:auto}
+.header-tools select{max-width:22ch}
+.filters{align-items:end;margin-bottom:var(--space-3)}
+.pagination{justify-content:flex-end;color:var(--muted)}
+
+/* ---------- Media + library table ---------- */
+#library{width:100%;margin:var(--space-3) 0}
+video{display:block;width:100%;max-height:52vh;background:var(--bg);border-radius:var(--radius-md)}
+#media-table{overflow:auto}
+#media-table table{border-collapse:collapse;width:100%;margin:var(--space-3) 0}
+#media-table th,#media-table td{padding:var(--space-2) var(--space-3);text-align:left;border-bottom:1px solid var(--line)}
+#media-table tbody tr{cursor:pointer}
+#media-table tbody tr:hover{background:var(--surface-raised)}
+.assign-form{display:flex;gap:var(--space-1);align-items:center}
+.assign-form input{min-height:0;padding:5px 8px;max-width:16ch}
+.assign-form button{min-height:0;padding:5px 10px}
+
+/* ---------- Analysis jobs ---------- */
+#jobs{max-height:26rem;overflow:auto}
+#jobs:empty:after{content:"등록된 작업이 없습니다.";color:var(--muted)}
+#jobs>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,32%);gap:6px 14px;
+  padding:var(--space-3) 0;border-top:1px solid var(--line)}
+#jobs .job-head{display:flex;flex-direction:column;gap:2px;min-width:0}
+#jobs strong{font-size:.95rem;overflow-wrap:anywhere}
+#jobs .job-stat{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#jobs label{display:grid;font-size:.8rem;color:var(--muted);padding-inline:var(--space-1)}
+/* Per-episode preview buttons read as a quiet picker row, not more management actions. */
+#jobs .episodes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--space-1);padding-top:2px}
+#jobs .episodes button{min-height:0;padding:4px 10px;font-size:.82rem;color:var(--muted);
+  background:transparent;border-color:var(--line)}
+#jobs .episodes button:hover{color:var(--text);border-color:var(--accent)}
+#jobs .actions{grid-column:1/-1}
+#jobs .actions:empty{display:none}
+progress{width:100%;accent-color:var(--accent)}
+
+/* ---------- Candidate review ---------- */
+#candidate-player{margin-top:var(--space-3)}
+#suggestions{max-height:28rem;overflow:auto}
+#suggestions>div{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding:var(--space-2) 0;font-variant-numeric:tabular-nums}
+#suggestions>div button:first-of-type{margin-left:auto}
+#cuts{max-height:26rem;overflow:auto}
+#cuts>div{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;
+  padding:var(--space-3) 0;border-top:1px solid var(--line)}
+#cuts:empty:after{content:"확정된 편집점이 없습니다. 후보를 검토하거나 직접 구간을 추가하세요.";color:var(--muted)}
+#details:empty:after{content:"분석·작업에서 완료된 작업의 결과를 열어 주세요.";color:var(--muted)}
+
+/* ---------- Render / compilation form ---------- */
+#render,#details .review-form,#render fieldset{display:grid;gap:var(--space-3);align-items:end}
+#render fieldset{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));
+  border:1px solid var(--line);border-radius:var(--radius-md);padding:14px;min-width:0;margin:0}
+#analysis>.primary{justify-self:start}
+#compilations{grid-column:1/-1;border-top:1px solid var(--line);padding-top:var(--space-3)}
+
+/* ---------- Review form (AI 리뷰) ---------- */
+.review-form{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));margin-top:10px}
+.review-form :is(textarea,p,label:has(input[type=checkbox]),button){grid-column:1/-1}
+.review-form p{color:var(--muted);margin:0}
+.review-form button{justify-self:start}
+
+/* ---------- Analysis result details ---------- */
+#analysis-details{display:grid;gap:var(--space-3)}
+#analysis-details:empty,#details:empty{display:none}
+#analysis-details section,#details section{min-width:0;overflow-wrap:anywhere}
+/* One row per part/chapter: description on the left, its action buttons flush right. */
+.entry-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
+  flex-wrap:wrap;padding:var(--space-2) 0;border-top:1px solid var(--line)}
+.entry-row:first-child{border-top:none}
+/* "저챗" / "게임플레이" / "마무리 저챗" line up in their own column either way it's shown. */
+.entry-row .name{display:inline-block;min-width:6.5em;font-weight:650}
+.part-trigger{display:inline-flex;align-items:baseline;gap:var(--space-2);text-align:left}
+.entry-label{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap;min-width:0}
+.entry-label .note{color:var(--muted);font-size:.85rem}
+#details{display:grid;gap:var(--space-3)}
+#details details{border-bottom:1px solid var(--line);padding:var(--space-2) 0}
+#details details div div{padding:6px 0;font-variant-numeric:tabular-nums;color:var(--muted)}
+
+/* Analysis is done talking about itself first: status, headline numbers, then the one next action. */
+.analysis-summary{display:grid;gap:var(--space-3);padding:var(--space-4);
+  background:var(--surface-raised);border:1px solid var(--line-strong);border-radius:var(--radius-md)}
+.status-line{margin:0;font-weight:650}
+.stat-cards{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.stat-card{display:flex;flex-direction:column;gap:2px;min-width:8em;padding:var(--space-2) var(--space-3);
+  background:var(--surface);border-radius:var(--radius-sm)}
+.stat-card strong{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.stat-card span{color:var(--muted);font-size:.82rem}
+.summary-cta{justify-self:start}
+.summary-recommend{margin:0;color:var(--muted)}
+
+/* Hourly report reads as a scan-able table rather than a wall of text lines. */
+.hours-table{border-collapse:collapse;width:100%}
+.hours-table th,.hours-table td{padding:var(--space-2) var(--space-3);text-align:left;
+  border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.hours-table td:nth-child(2),.hours-table td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Reset the native fieldset/legend chrome so review highlights match the rest of the design. */
+.highlight-card{all:unset;display:block;box-sizing:border-box;width:100%;
+  border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);
+  padding:var(--space-4)}
+.highlight-card>legend{all:unset;display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--space-2);
+  font-weight:700;margin-bottom:var(--space-2)}
+.highlight-card .score{font-weight:400;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.highlight-card .why{color:var(--muted);margin:0 0 var(--space-3)}
+.highlight-card .time-row{display:flex;align-items:end;gap:var(--space-3);flex-wrap:wrap}
+.highlight-card .time-row label{display:grid;gap:4px;font-size:.85rem}
+
+/* ---------- Result browser: folders / tiles / cards ---------- */
+#result-path{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;margin:6px 0 16px}
+#result-path button{background:none;border:0;color:inherit;text-decoration:underline;padding:0}
+#folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:var(--space-3);margin:var(--space-3) 0}
+/* Report rows (link + review button) read as long single-line rows, not narrow cards. */
+#folders:has(>.entry-row){grid-template-columns:1fr}
+#folders>.entry-row{background:var(--surface-raised);border-radius:var(--radius-md);padding:var(--space-3);
+  border-top:none}
+#folders>button,#folders article{min-height:88px;padding:var(--space-3);text-align:center;
+  background:var(--surface-raised);border-radius:var(--radius-md)}
+#folders article button{max-width:100%;overflow-wrap:anywhere}
+#folders>a{padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md);
+  overflow-wrap:anywhere;color:inherit;display:block}
+
+#folders .result-card{position:relative;display:grid;padding:0;border:1px solid var(--line);background:var(--surface-raised)}
+#folders .result-card>button:first-child{width:100%;padding:18px 20px;border:0;background:transparent}
+.result-icon{display:block;font-size:2rem;line-height:1.4}
+.source-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:var(--bg);
+  border-radius:var(--radius-sm);margin-bottom:var(--space-2)}
+
+#folders .tile-delete{position:absolute;right:4px;top:4px;width:24px;height:24px;line-height:20px;
+  font-size:16px;padding:0;color:var(--danger);border-color:transparent;background:transparent}
+#folders .tile-delete:hover{background:var(--danger-ink);border-color:var(--danger)}
+
+/* Context menu: anchored a fixed offset below the tile's title row, not a viewport-relative guess. */
+.result-menu{position:absolute;top:44px;left:8px;right:8px;z-index:2;
+  padding:var(--space-1);background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.result-menu button{display:block;width:100%;text-align:left;background:transparent;border-color:transparent}
+.result-menu button:hover{background:var(--surface-raised)}
+
+/* ---------- Status line ---------- */
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+pre:empty{display:none}
+
+/* ---------- Auth screen ---------- */
+.auth main{max-width:480px;padding-top:clamp(24px,10vh,120px)}
+.auth .settings{grid-template-columns:1fr;gap:var(--space-4)}
+.auth h2{margin:0}
+.auth output:empty{display:none}
+
+/* ---------- Responsive ---------- */
+@media(max-width:720px){
+  main{padding-inline:12px}
+  header{align-items:flex-start}
+  .header-tools{margin-left:0}
+  .sources,#studio,#studio:has([data-page="analysis"]:not([hidden])),.settings{grid-template-columns:minmax(0,1fr)}
+  .settings{grid-template-columns:1fr 1fr}
+  .workspace-nav button{padding-inline:6px}
+  .panel{padding:14px}
+}

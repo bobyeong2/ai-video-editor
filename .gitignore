@@ -1,0 +1,33 @@
+# Secrets / local-only config
+.env
+claude-api-key.txt
+
+# Python build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Test / lint caches
+.pytest_cache/
+.pytest-*/
+.ruff_cache/
+
+# Logs
+*.log
+
+# Editor (personal settings, not shared project config)
+.vscode/
+
+# Generated/user data: uploaded media, exports, local VOD cache
+storage/
+/video/
+AGENTS.md
+
+# Internal-only docs — not for the public repo
+OPERATIONS.md
+AI_Game_Highlight_Studio_설계서.md
+서비스_가치제안_검토.pdf
+work-log/
