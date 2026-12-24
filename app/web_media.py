@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import time
@@ -132,6 +133,7 @@ def library() -> list[dict]:
 def delete_media(media_id: UUID) -> dict:
     directory = ROOT / str(media_id)
     trash = ROOT / ".deleted" / str(media_id)
+    cached_name = None
     if not trash.exists():
         folder(media_id)
         if not (directory / "ready.json").is_file():
@@ -140,7 +142,15 @@ def delete_media(media_id: UUID) -> dict:
             if read(state)["status"] in {"queued", "running"}:
                 raise HTTPException(409, "대기·실행 작업을 먼저 취소하세요.")
             check_idle(state.parent)
+        cached_name = read(directory / "meta.json").get("chzzk_cache_file")
     remove_managed(directory, trash)
+    # Chzzk imports hard-link the cache into source.mp4, so the cache survives this
+    # delete on its own; clean it up too unless another registered video still uses it
+    # (the cache is shared across orgs, since it's keyed by the public VOD number).
+    if cached_name and not any(
+        read(p).get("chzzk_cache_file") == cached_name for p in ROOT.glob("*/meta.json")
+    ):
+        (ROOT / "vod-cache" / cached_name).unlink(missing_ok=True)
     database = ROOT / "catalog.sqlite3"
     if database.is_file():
         with closing(sqlite3.connect(database)) as db, db:
@@ -273,14 +283,42 @@ def import_chzzk(url: str) -> dict:
     try:
         vod = resolve_vod(url)
         path = download_vod(vod, ROOT / "vod-cache")
-        item = create(Upload(name=path.name, size=path.stat().st_size))
+        # Keep the real stream title as the display name (and the .mp4 suffix, since
+        # source() derives the stored file's extension from it) instead of the cache
+        # filename; track the cache file separately so deletion can find it again.
+        title = (vod.title or f"치지직 VOD {vod.video_number}")[:240]
+        item = create(Upload(name=f"{title}.mp4", size=path.stat().st_size))
         directory = folder(UUID(item["id"]))
+        publish(directory / "meta.json", {**read(directory / "meta.json"),
+                "source": "chzzk", "chzzk_cache_file": path.name})
         os.link(path, directory / "source.mp4")
         info = register(directory / "source.mp4")
         publish(directory / "ready.json", info)
         return item
     except (RuntimeError, ValueError, OSError) as exc:
         raise HTTPException(422, "치지직 VOD를 등록하지 못했습니다.") from exc
+
+
+VOD_CACHE_FILE = re.compile(r"chzzk-[0-9]+\.mp4")
+
+
+@router.post("/vod-cache/clear")
+def clear_vod_cache() -> dict:
+    """Remove completed raw VOD downloads. Registered media keeps its own hard-linked
+    copy, so this never touches anything already imported. In-progress downloads are
+    left alone (they're still named *.partial.mp4 until the transfer finishes)."""
+    from app.access import identity
+    if identity.get()[2] not in {"owner", "admin"}:
+        raise HTTPException(403, "관리자만 VOD 캐시를 비울 수 있습니다.")
+    cache = ROOT / "vod-cache"
+    removed, freed = 0, 0
+    if cache.is_dir():
+        for path in cache.iterdir():
+            if path.is_file() and VOD_CACHE_FILE.fullmatch(path.name):
+                freed += path.stat().st_size
+                path.unlink()
+                removed += 1
+    return {"removed": removed, "freed_bytes": freed}
 
 
 @router.get("/{media_id}/video")

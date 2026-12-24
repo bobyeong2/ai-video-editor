@@ -43,7 +43,7 @@ function displayCatalog(items,force=false){
   catalogPage=Math.min(catalogPage,pages-1);
   const canAssign=['owner','admin'].includes(teamRole);
   const table=document.createElement('table'), header=table.createTHead().insertRow();
-  for(const title of ['영상 이름','등록 날짜','등록 시간','재생 시간','업로더 · 역할','담당자']){
+  for(const title of ['영상 이름','출처','용량','등록 날짜','등록 시간','재생 시간','업로더 · 역할','담당자']){
     const th=document.createElement('th');th.textContent=title;header.append(th);
   }
   const body=table.createTBody();
@@ -52,7 +52,8 @@ function displayCatalog(items,force=false){
     const open=()=>{library.value=item.id;library.dispatchEvent(new Event('change'));location.hash=teamRole==='viewer'?'results':'analysis';};
     row.insertCell().append(button(item.name,open));
     row.onclick=e=>{if(!e.target.closest('button,input,form'))open();};
-    for(const value of [date.toLocaleDateString('ko-KR'),date.toLocaleTimeString('ko-KR'),item.duration_ms?clock(item.duration_ms):'—',[item.uploaded_by,item.upload_role].filter(Boolean).join(' · ')||'기록 없음']){
+    for(const value of [item.source==='chzzk'?'치지직':'로컬 업로드',item.size?(item.size/1024/1024/1024).toFixed(1)+'GB':'—',
+        date.toLocaleDateString('ko-KR'),date.toLocaleTimeString('ko-KR'),item.duration_ms?clock(item.duration_ms):'—',[item.uploaded_by,item.upload_role].filter(Boolean).join(' · ')||'기록 없음']){
       row.insertCell().textContent=value;
     }
     const assignCell=row.insertCell();
@@ -1039,6 +1040,12 @@ async function startStudio(){
     notify('역할을 저장했습니다. 해당 사용자의 다음 요청부터 적용됩니다.');
     f.username.value='';
   });
+  el('clear-vod-cache').onclick=()=>Promise.resolve().then(async()=>{
+    if(!confirm('다운로드해 둔 치지직 VOD 원본 캐시를 전부 지울까요? 이미 등록된 영상에는 영향이 없습니다.')) return;
+    const result=await api('/api/media/vod-cache/clear',{method:'POST'});
+    const mb=(result.freed_bytes/1024/1024).toFixed(1);
+    notify(result.removed?`VOD 캐시 ${result.removed}개(${mb}MB)를 지웠습니다.`:'지울 캐시가 없습니다.');
+  }).catch(error=>notify(error.message,true));
   const canEditGlossary=['owner','admin','editor'].includes(teamRole);
   el('glossary-add').hidden=!canEditGlossary;
   async function renderGlossary(){

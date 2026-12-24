@@ -1,7 +1,7 @@
 [CmdletBinding(SupportsShouldProcess)]
 param()
 $ErrorActionPreference = 'Stop'
-$cache = Join-Path $PSScriptRoot 'storage/vod-cache'
+$cache = Join-Path $PSScriptRoot 'storage/web-media/vod-cache'
 foreach ($folder in (Join-Path $PSScriptRoot 'storage'), $cache) {
     if (-not (Test-Path -LiteralPath $folder)) { return }
     if ((Get-Item -LiteralPath $folder).Attributes -band [IO.FileAttributes]::ReparsePoint) {

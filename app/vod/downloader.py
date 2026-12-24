@@ -92,7 +92,10 @@ def validate_cache(path: Path, expected_ms: int | None) -> None:
 def transfer(vod: ChzzkVod, partial: Path, executable: str, runner: Runner) -> None:
     command = [
         executable,
-        "-nostdin", "-n", "-v", "error", "-xerror",
+        # No -xerror: live-rewind HLS occasionally has a handful of corrupt packets
+        # that aren't worth aborting the whole transfer over. validate_cache() below
+        # independently verifies duration and stream validity after the copy.
+        "-nostdin", "-n", "-v", "error",
         "-reconnect", "1", "-reconnect_on_network_error", "1", "-reconnect_delay_max", "8",
         # Naver negotiates JSON by default at this extensionless DASH endpoint.
         *(["-headers", "Accept: application/dash+xml\r\n"] if vod.video_status == "ABR_HLS" else []),
